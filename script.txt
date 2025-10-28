@@ -1,0 +1,22 @@
+const URL = "./model/";
+let model;
+
+async function init() {
+  model = await tmImage.load(URL + "model.json", URL + "metadata.json");
+  console.log("Модель загружена");
+}
+init();
+
+document.getElementById("upload").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  const img = document.createElement("img");
+  img.src = URL.createObjectURL(file);
+  await img.decode(); // Ждём загрузки изображения
+  const prediction = await model.predict(img);
+  console.log("Предсказание:", prediction);
+  const resultDiv = document.getElementById("result");
+  resultDiv.innerHTML = prediction.map(p =>
+    `${p.className}: ${(p.probability * 100).toFixed(2)}%`
+  ).join("<br>");
+});
+
